@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CARIOCA — Genève</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   VARIABLES & RESET
+═══════════════════════════════════════════════ */
+:root {
+  --ink:#17130e; --cream:#f5f0e8; --warm:#e0d5c5; --card:#fff;
+  --gold:#17130e; --gold-l:#e0d5c5; --gold-d:#17130e;
+  --rust:#5a3010; --muted:#7a7060; --ok:#2a5e44; --err:#b83030; --r:2px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{background:var(--cream);color:var(--ink);font-family:'DM Sans',sans-serif;font-weight:300;min-height:100vh;font-size:14px;}
+
+/* ═══════════════════════════════════════════════
+   APPS (pages principales)
+═══════════════════════════════════════════════ */
+.app{display:none;min-height:100vh;}
+.app.show{display:block;animation:fadeUp .3s ease;}
+@keyframes fadeUp{from{oinvoice_numpacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ═══════════════════════════════════════════════
+   ACCUEIL
+═══════════════════════════════════════════════ */
+#app-home{background:var(--cream);flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;min-height:100vh;}
+.home-logo{font-family:'Cormorant Garamond',serif;font-size:52px;font-weight:600;color:var(--ink);letter-spacing:.2em;margin-bottom:8px;text-align:center;}
+.home-tag{font-size:9px;color:#999;letter-spacing:.3em;text-transform:uppercase;text-align:center;margin-bottom:60px;}
+.home-cards{display:flex;flex-direction:column;gap:14px;width:100%;max-width:360px;}
+.home-card{background:#fff;border:1px solid var(--warm);border-radius:var(--r);padding:26px 22px;text-decoration:none;color:inherit;transition:all .25s;display:flex;align-items:center;gap:18px;cursor:pointer;}
+.home-card:hover{border-color:var(--ink);background:#eee8da;transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.08);}
+.hc-icon{font-size:30px;flex-shrink:0;}
+.hc-title{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--ink);margin-bottom:3px;letter-spacing:.05em;font-weight:600;}
+.hc-desc{font-size:10px;color:var(--muted);letter-spacing:.08em;}
+.home-foot{margin-top:50px;font-size:8px;color:#bbb;letter-spacing:.2em;text-transform:uppercase;}
+
+/* ═══════════════════════════════════════════════
+   HEADER COMMUN
+═══════════════════════════════════════════════ */
+.c-header{background:var(--cream);border-bottom:2px solid var(--ink);padding:13px 16px 11px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:400;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+.c-logo{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--ink);letter-spacing:.14em;}
+.c-logo small{font-size:8px;display:block;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-top:1px;}
+.c-btns{display:flex;gap:6px;}
+.c-btn{background:none;border:1px solid var(--warm);border-radius:20px;color:var(--muted);font-size:9px;letter-spacing:.1em;padding:5px 10px;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.c-btn:hover{border-color:var(--ink);color:var(--ink);}
+
+/* ═══════════════════════════════════════════════
+   PROGRESS
+═══════════════════════════════════════════════ */
+.c-prog{display:flex;background:#e8e0d0;border-bottom:1px solid var(--warm);}
+.ps{flex:1;padding:6px 3px;text-align:center;font-size:7px;letter-spacing:.12em;text-transform:uppercase;color:#aaa;border-right:1px solid var(--warm);transition:all .3s;}
+.ps:last-child{border-right:none;}
+.ps.on{color:var(--ink);background:var(--cream);font-weight:500;}
+.ps.done{color:var(--ok);}
+.ps.done::before{content:'✓ ';}
+
+/* ═══════════════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════════════ */
+.wrap{max-width:720px;margin:0 auto;padding:0 14px;padding-bottom:80px;}
+.sec{display:none;}
+.sec.show{display:block;animation:fadeUp .25s ease;}
+
+/* ═══════════════════════════════════════════════
+   CARDS & FIELDS
+═══════════════════════════════════════════════ */
+.card{background:var(--card);border:1px solid var(--warm);border-radius:var(--r);padding:16px;margin-bottom:10px;}
+.card-t{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;font-weight:400;}
+.frow{display:grid;gap:9px;margin-bottom:10px;}
+.frow.c2{grid-template-columns:1fr 1fr;}
+.frow.c3{grid-template-columns:1fr 1fr 1fr;}
+.frow.c4{grid-template-columns:1fr 1fr 1fr 1fr;}
+.field{display:flex;flex-direction:column;gap:4px;}
+.field label{font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:#b0a898;}
+.field input,.field select{border:1px solid var(--warm);border-radius:var(--r);padding:8px 10px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:300;color:var(--ink);background:var(--cream);outline:none;transition:border-color .2s,background .2s;-webkit-appearance:none;width:100%;}
+.field input:focus,.field select:focus{border-color:var(--gold);background:#fff;}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23aaa'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:26px;cursor:pointer;}
+.field input[readonly]{background:#fdf8f0;color:var(--rust);font-family:'Cormorant Garamond',serif;font-size:15px;border-color:var(--gold-l);}
+
+/* CHIPS */
+.chips{display:flex;gap:6px;flex-wrap:wrap;}
+.chip{padding:6px 13px;border:1px solid var(--warm);border-radius:20px;font-size:11px;color:#999;cursor:pointer;transition:all .15s;background:var(--cream);user-select:none;}
+.chip.on{background:var(--ink);color:var(--cream);border-color:var(--ink);}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--ok);color:#fff;padding:9px 20px;border-radius:20px;font-size:11px;letter-spacing:.06em;opacity:0;transition:all .3s;z-index:9999;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.err{background:var(--err);}
+
+/* BUTTONS */
+.btn-v{width:100%;padding:14px;background:var(--ink);border:none;border-radius:var(--r);color:var(--cream);font-family:'Cormorant Garamond',serif;font-size:16px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;transition:all .2s;margin-bottom:9px;}
+.btn-v:hover{background:#2a2520;transform:translateY(-1px);box-shadow:0 5px 20px rgba(0,0,0,.15);}
+.btn-v.ok{background:var(--ok);}
+.btn-v.ok:hover{background:#1e4c34;}
+.btn-back{width:100%;padding:9px;background:none;border:1px solid var(--warm);border-radius:var(--r);color:var(--muted);font-size:9px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:all .2s;margin-bottom:18px;font-family:'DM Sans',sans-serif;}
+.btn-back:hover{border-color:var(--muted);}
+.btn-add{width:100%;padding:11px;background:none;border:1px dashed var(--gold);border-radius:var(--r);color:var(--gold);font-size:10px;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:all .2s;margin-bottom:12px;font-family:'DM Sans',sans-serif;}
+.btn-add:hover{background:#fdf8f0;border-style:solid;}
+.btn-del-row{background:none;border:none;color:#ddd;cursor:pointer;font-size:15px;padding:2px 5px;transition:color .2s;line-height:1;}
+.btn-del-row:hover{color:var(--err);}
+
+/* ═══════════════════════════════════════════════
+   VENTE — SECTION CLIENTE
+═══════════════════════════════════════════════ */
+.search-wrap{position:relative;}
+.search-input{width:100%;padding:11px 15px;border:1px solid var(--warm);border-radius:var(--r);font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:300;color:var(--ink);background:#fff;outline:none;transition:border-color .2s;}
+.search-input:focus{border-color:var(--gold);}
+.search-input::placeholder{color:#ccc;font-style:italic;}
+.suggs{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid var(--gold-l);border-top:none;border-radius:0 0 var(--r) var(--r);z-index:200;max-height:200px;overflow-y:auto;display:none;box-shadow:0 6px 20px rgba(0,0,0,.1);}
+.suggs.show{display:block;}
+.sugg-item{padding:10px 15px;cursor:pointer;border-bottom:1px solid var(--warm);transition:background .15s;}
+.sugg-item:last-child{border-bottom:none;}
+.sugg-item:hover{background:#fdf8f0;}
+.sugg-name{font-family:'Cormorant Garamond',serif;font-size:16px;}
+.sugg-sub{font-size:9px;color:var(--muted);margin-top:1px;}
+.sugg-new{padding:10px 15px;cursor:pointer;color:var(--gold-d);font-size:11px;letter-spacing:.1em;text-transform:uppercase;background:#fdf8f0;}
+
+/* ═══════════════════════════════════════════════
+   VENTE — ARTICLES
+═══════════════════════════════════════════════ */
+.art-row{background:var(--cream);border:1px solid var(--warm);border-radius:var(--r);padding:13px;margin-bottom:8px;animation:fadeUp .2s ease;}
+.art-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.art-n{font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);}
+
+/* TOTAL */
+.total-box{background:var(--ink);border-radius:var(--r);padding:16px 18px;margin-bottom:14px;}
+.total-line{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.total-lbl{font-size:10px;color:#aaa;letter-spacing:.1em;text-transform:uppercase;}
+.total-val{font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--cream);font-weight:300;}
+.tva-line{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #333;padding-top:7px;}
+.tva-lbl{font-size:9px;color:#888;font-style:italic;}
+.tva-val{font-size:11px;color:#888;}
+
+/* RÈGLEMENT */
+.regl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:7px;}
+.regl-btn{padding:9px 5px;border:1px solid var(--warm);border-radius:var(--r);text-align:center;cursor:pointer;transition:all .2s;background:#fff;font-size:10px;letter-spacing:.06em;color:#888;}
+.regl-btn:hover{border-color:var(--gold-l);}
+.regl-btn.on{background:var(--ink);color:var(--cream);border-color:var(--ink);}
+.regl-icon{font-size:16px;display:block;margin-bottom:3px;}
+.cartes-grid{display:none;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:7px;}
+.cartes-grid.show{display:grid;animation:fadeUp .2s ease;}
+.carte-btn{padding:7px 3px;border:1px solid var(--warm);border-radius:var(--r);text-align:center;cursor:pointer;transition:all .2s;background:#f0ebe0;font-size:9px;color:#888;}
+.carte-btn:hover{border-color:var(--ink);}
+.carte-btn.on{background:var(--ink);color:var(--cream);border-color:var(--ink);}
+.carte-icon{font-size:13px;display:block;margin-bottom:2px;}
+
+/* ═══════════════════════════════════════════════
+   
+═══════════════════════════════════════════════ */
+.fact-wrap{background:#fff;border:1px solid var(--warm);border-radius:var(--r);padding:0;margin-bottom:14px;overflow:hidden;}
+.fact-hdr{background:var(--cream);border-bottom:1px solid var(--warm);padding:22px 26px 18px;display:flex;justify-content:space-between;align-items:flex-start;}
+.fact-hdr-left{}
+.fact-logo{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:600;color:var(--ink);letter-spacing:.05em;margin-bottom:2px;display:block;border-bottom:2px solid var(--ink);padding-bottom:4px;text-transform:lowercase;}
+.fact-addr{font-size:9px;color:var(--ink);letter-spacing:.04em;line-height:1.9;}
+.fact-hdr-right{text-align:right;font-size:10px;color:var(--muted);letter-spacing:.06em;line-height:1.8;padding-top:6px;}
+.fact-body{padding:20px 24px;}
+.fact-meta{display:flex;justify-content:space-between;margin-bottom:16px;font-size:10px;color:var(--muted);}
+.fact-client-lbl{font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:3px;}
+.fact-client-name{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:300;}
+.fact-client-sub{font-size:10px;color:var(--muted);margin-top:2px;}
+.fact-client-block{margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--warm);}
+table.ft{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:11px;}
+table.ft th{font-size:7px;letter-spacing:.17em;text-transform:uppercase;color:var(--muted);padding:5px 7px;border-bottom:1px solid var(--warm);text-align:left;}
+table.ft td{padding:8px 7px;border-bottom:1px solid #f5f0ea;color:var(--ink);vertical-align:top;}
+table.ft td.fp{text-align:right;font-family:'Cormorant Garamond',serif;font-size:14px;color:var(--rust);white-space:nowrap;}
+table.ft tr:last-child td{border-bottom:none;}
+.fact-total{background:var(--cream);border-radius:var(--r);padding:12px 14px;}
+.fact-total-row{display:flex;justify-content:space-between;align-items:center;}
+.fact-total-lbl{font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);}
+.fact-total-val{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--ink);font-weight:300;}
+.fact-tva{display:flex;justify-content:space-between;margin-top:5px;font-size:9px;color:var(--muted);font-style:italic;border-top:1px solid var(--warm);padding-top:5px;}
+.fact-regl-line{margin-top:6px;font-size:9px;color:var(--muted);}
+.fact-foot{padding:13px 24px;background:#faf7f3;border-top:1px solid var(--warm);text-align:center;font-size:9px;color:#ccc;letter-spacing:.1em;}
+
+/* SENDING */
+.sending{text-align:center;padding:36px 18px;}
+.spinner{width:36px;height:36px;border:3px solid var(--warm);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 14px;}
+.send-title{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:300;margin-bottom:5px;}
+.send-steps{display:flex;flex-direction:column;gap:5px;max-width:280px;margin:14px auto 0;text-align:left;}
+.sstep{font-size:10px;color:#c0b8b0;padding:6px 10px;border-radius:var(--r);background:#f8f4f0;transition:all .35s;}
+.sstep.cur{color:var(--gold-d);background:#fdf8f0;border-left:2px solid var(--gold);font-weight:400;}
+.sstep.ok{color:var(--ok);background:#f0f8f4;}
+
+/* RECAP */
+.recap-v{background:var(--ink);border-radius:var(--r);padding:20px;margin-top:16px;}
+.recap-top{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.recap-check{width:32px;height:32px;background:var(--ok);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.recap-title{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--cream);}
+.recap-meta{font-size:10px;color:#888;margin-bottom:14px;}
+.recap-acts{display:flex;flex-direction:column;gap:7px;}
+.rbtn{width:100%;padding:11px;border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:9px;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.rb-g{background:none;border:1px solid var(--cream);color:var(--cream);}
+.rb-g:hover{background:var(--cream);color:var(--ink);}
+.rb-d{background:none;border:1px solid #444;color:#888;}
+.rb-d:hover{border-color:#888;color:#ccc;}
+
+/* ═══════════════════════════════════════════════
+   ARRIVAGE
+═══════════════════════════════════════════════ */
+.dropz{border:2px dashed var(--ink);border-radius:4px;background:var(--card);padding:38px 18px 30px;text-align:center;cursor:pointer;transition:all .25s;margin-top:16px;}
+.dropz:hover,.dropz.drag{background:#eee8da;border-style:solid;}
+.dropz.loading{opacity:.4;pointer-events:none;}
+.d-icon{font-size:44px;display:block;margin-bottom:12px;}
+.d-title{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--ink);margin-bottom:7px;}
+.d-desc{font-size:11px;color:var(--muted);line-height:1.8;margin-bottom:20px;}
+.d-desc strong{color:var(--ink);}
+.d-btns{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;}
+.d-btn{padding:11px 20px;border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:.13em;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.d-btn.p{background:var(--ink);border:none;color:var(--cream);}
+.d-btn.p:hover{background:#333;}
+.d-btn.s{background:none;border:1px solid var(--warm);color:var(--ink);}
+.d-btn.s:hover{border-color:var(--ink);}
+.prev-wrap{margin-top:10px;border:1px solid var(--warm);border-radius:var(--r);overflow:hidden;display:none;max-height:180px;background:#f0ece6;}
+.prev-wrap img{width:100%;max-height:180px;object-fit:contain;}
+.analyse{display:none;background:var(--card);border:1px solid var(--warm);border-radius:var(--r);padding:28px 18px;text-align:center;margin-top:10px;}
+.a-title{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:300;margin-bottom:5px;}
+.a-sub{font-size:10px;color:var(--muted);letter-spacing:.08em;margin-bottom:15px;}
+.a-steps{display:flex;flex-direction:column;gap:5px;max-width:300px;margin:0 auto;text-align:left;}
+.astep{font-size:10px;color:#c0b8b0;padding:6px 10px;border-radius:var(--r);background:#f8f4f0;transition:all .35s;}
+.astep.cur{color:var(--gold-d);background:#fdf8f0;border-left:2px solid var(--gold);font-weight:400;}
+.astep.ok{color:var(--ok);background:#f0f8f4;}
+
+/* ARRIVAGE ARTICLES */
+.art-card{background:var(--card);border:1px solid var(--warm);border-radius:var(--r);padding:14px;margin-bottom:9px;animation:fadeUp .2s ease;}
+.art-card.ai{border-left:3px solid var(--gold);}
+.art-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;}
+.art-num{font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);}
+.ai-tag{font-size:7px;background:#fdf8f0;color:var(--gold-d);border:1px solid var(--gold-l);border-radius:10px;padding:2px 7px;letter-spacing:.1em;}
+.divider{height:1px;background:var(--warm);margin:10px 0;}
+.t-lbl{font-size:8px;letter-spacing:.15em;text-transform:uppercase;color:#b0a898;margin-bottom:7px;}
+.t-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.tc{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.tc .tn{font-size:7px;color:#ccc;letter-spacing:.06em;text-transform:uppercase;}
+.tc input{width:40px;border:1px solid var(--warm);border-radius:var(--r);padding:6px 3px;text-align:center;font-size:12px;color:var(--ink);background:var(--cream);outline:none;transition:all .2s;-webkit-appearance:none;}
+.tc input:focus{border-color:var(--gold);background:#fff;}
+.tc input.hv{border-color:var(--gold-l);background:#fdf8f0;color:var(--rust);font-weight:500;}
+.note-coeff{background:#fdf8f0;border:1px solid var(--gold-l);border-radius:var(--r);padding:9px 12px;font-size:10px;color:var(--gold-d);margin-bottom:10px;display:none;}
+
+/* ÉTIQUETTES */
+.etiq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:7px;margin-bottom:14px;}
+.etiq{background:#fff;border:1px solid #ddd;border-radius:2px;padding:10px 9px;text-align:center;}
+.e-ref{font-size:7px;color:#bbb;letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px;}
+.e-des{font-weight:500;font-size:11px;color:#222;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.e-tail{font-size:9px;color:#999;margin-bottom:4px;}
+.e-prix{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;color:var(--ink);}
+.e-marq{font-size:7px;color:#ccc;letter-spacing:.12em;text-transform:uppercase;margin-top:3px;}
+
+/* RECAP ARRIVAGE */
+.recap-a{background:var(--ink);border-radius:var(--r);padding:20px;margin-top:16px;}
+.badges{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;}
+.badge{background:#2a2520;border-radius:var(--r);padding:5px 11px;font-size:10px;color:#aaa;}
+.badge b{color:var(--cream);font-family:'Cormorant Garamond',serif;font-size:15px;margin-right:2px;}
+.rt-wrap{overflow-x:auto;margin-bottom:14px;-webkit-overflow-scrolling:touch;}
+table.rt{width:100%;border-collapse:collapse;font-size:10px;min-width:460px;}
+table.rt th{font-size:7px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);padding:5px 7px;border-bottom:1px solid #2a2520;text-align:left;white-space:nowrap;}
+table.rt td{padding:5px 7px;border-bottom:1px solid #1c1912;color:#bbb;}
+table.rt td.pv{color:var(--gold-l);font-family:'Cormorant Garamond',serif;font-size:13px;}
+.racts{display:flex;flex-direction:column;gap:7px;}
+
+/* MARQUES PANEL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:500;align-items:flex-end;justify-content:center;}
+.overlay.show{display:flex;}
+.panel{background:var(--cream);border-radius:6px 6px 0 0;padding:24px 20px 36px;width:100%;max-width:480px;max-height:88vh;overflow-y:auto;animation:slideUp .3s ease;}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.panel-title{font-family:'Cormorant Garamond',serif;font-size:20px;margin-bottom:3px;}
+.panel-sub{font-size:10px;color:var(--muted);margin-bottom:16px;line-height:1.6;}
+.marque-list{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;}
+.marque-row{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--warm);border-radius:var(--r);padding:8px 11px;}
+.marque-row span{flex:1;font-size:13px;}
+.st{font-size:8px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:10px;}
+.st-ah{background:#e8f0ff;color:#3060c0;}
+.st-pe{background:#fff0e8;color:#c05030;}
+.st-all{background:#f0f0f0;color:#888;}
+.btn-del-m{background:none;border:none;color:#ddd;cursor:pointer;font-size:15px;padding:2px 3px;transition:color .2s;}
+.btn-del-m:hover{color:var(--err);}
+.add-m-row{display:flex;gap:7px;margin-bottom:7px;}
+.add-m-row input{flex:1;border:1px solid var(--warm);border-radius:var(--r);padding:8px 10px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:300;background:var(--cream);outline:none;transition:border-color .2s;}
+.add-m-row input:focus{border-color:var(--gold);background:#fff;}
+.add-m-row select{border:1px solid var(--warm);border-radius:var(--r);padding:8px 9px;font-family:'DM Sans',sans-serif;font-size:11px;background:var(--cream);outline:none;-webkit-appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23aaa'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center;padding-right:22px;}
+.btn-add-m{padding:8px 14px;background:var(--ink);border:none;border-radius:var(--r);color:var(--cream);font-size:10px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+.sf-row{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap;}
+.sf{padding:5px 11px;border:1px solid var(--warm);border-radius:20px;font-size:9px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .15s;background:#fff;color:#999;font-family:'DM Sans',sans-serif;}
+.sf.on{background:var(--ink);color:var(--cream);border-color:var(--ink);}
+.btn-close-panel{width:100%;padding:11px;background:var(--ink);border:none;border-radius:var(--r);color:var(--cream);font-size:10px;letter-spacing:.13em;text-transform:uppercase;cursor:pointer;margin-top:9px;font-family:'DM Sans',sans-serif;}
+
+/* PRINT */
+@media print{
+  #app-home,#app-arrivage,.c-header,.c-prog,.v-sec:not(#v-sec3),.recap-acts,.btn-back{display:none!important;}
+  #app-vente{display:block!important;}
+  #v-sec3{display:block!important;}
+  .fact-wrap{border:none;}
+  body{padding:0;}
+}
+@media(max-width:480px){
+  .frow.c2{grid-template-columns:1fr;}
+  .frow.c3{grid-template-columns:1fr 1fr;}
+  .frow.c4{grid-template-columns:1fr 1fr;}
+  .regl-grid{grid-template-columns:repeat(2,1fr);}
+  .d-btns{flex-direction:column;}
+  .d-btn{width:100%;text-align:center;}
+}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- ════════════════════════════════════════════
+     APP ACCUEIL
+════════════════════════════════════════════ -->
+<div class="app show" id="app-home">
+  <div id="app-home-inner">
+    <div class="home-logo">CARIOCA</div>
+    <div class="home-tag">Genève · Système de gestion boutique</div>
+    <div class="home-cards">
+      <div class="home-card" onclick="showApp('vente')">
+        <div class="hc-icon">🛍</div>
+        <div>
+          <div class="hc-title">Point de Vente</div>
+          <div class="hc-desc">Vente · Facturation · Email cliente · Impression</div>
+        </div>
+      </div>
+      <div class="home-card" onclick="showApp('arrivage')">
+        <div class="hc-icon">📦</div>
+        <div>
+          <div class="hc-title">Arrivage Stock</div>
+          <div class="hc-desc">Photo facture · IA · Étiquettes · Google Sheets</div>
+        </div>
+      </div>
+    </div>
+    <div class="home-foot">Carioca Genève · Usage interne uniquement</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     APP VENTE
+════════════════════════════════════════════ -->
+<div class="app" id="app-vente">
+
+  <div class="c-header">
+    <div><div class="c-logo">CARIOCA <small>Point de Vente</small></div></div>
+    <div class="c-btns">
+      <button class="c-btn" onclick="vReset()">↺ Nouvelle vente</button>
+      <button class="c-btn" onclick="showApp('home')">⌂ Accueil</button>
+    </div>
+  </div>
+  <div class="c-prog">
+    <div class="ps on" id="vps1">Cliente</div>
+    <div class="ps" id="vps2">Articles</div>
+    <div class="ps" id="vps3">Facture</div>
+    <div class="ps" id="vps4">Envoi</div>
+  </div>
+
+  <div class="wrap">
+
+    <!-- SECTION 1 : CLIENTE -->
+    <div class="sec show" id="v-sec1" style="margin-top:16px;">
+      <div class="card">
+        <div class="card-t">Recherche cliente</div>
+        <div class="search-wrap" style="margin-bottom:12px;">
+          <input class="search-input" id="v-search" placeholder="Tapez les premières lettres du nom…"
+            oninput="vRecherche(this.value)" autocomplete="off" autocorrect="off">
+          <div class="suggs" id="v-suggs"></div>
+        </div>
+        <div id="v-client-info" style="display:none;">
+          <div class="frow c2">
+            <div class="field"><label>Nom</label><input type="text" id="v-nom" placeholder="Nom"></div>
+            <div class="field"><label>Prénom</label><input type="text" id="v-prenom" placeholder="Prénom"></div>
+          </div>
+          <div class="frow c2">
+            <div class="field"><label>Email</label><input type="email" id="v-email" placeholder="email@exemple.com"></div>
+            <div class="field"><label>Téléphone</label><input type="tel" id="v-tel" placeholder="+41 xx xxx xx xx"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-t">Vendeuse</div>
+        <div class="chips" id="v-chips">
+          <div class="chip" onclick="vPickV(this)">Claudia</div>
+          <div class="chip" onclick="vPickV(this)">Bernadette</div>
+          <div class="chip" onclick="vPickV(this)">Liliana</div>
+          <div class="chip" onclick="vPickV(this)">Delphine</div>
+          <div class="chip" onclick="vPickV(this)">Raymond</div>
+          <div class="chip" onclick="vPickV(this)">Cécile</div>
+        </div>
+      </div>
+      <button class="btn-v" onclick="vGoArticles()">Continuer — Articles →</button>
+    </div>
+
+    <!-- SECTION 2 : ARTICLES -->
+    <div class="sec" id="v-sec2" style="margin-top:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;">
+        <div style="font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);">Articles</div>
+        <div id="v-art-count" style="background:var(--ink);color:var(--gold);border-radius:20px;padding:3px 11px;font-size:9px;">0 article</div>
+      </div>
+      <div id="v-arts"></div>
+      <button class="btn-add" onclick="vAddArt()">+ Ajouter un article</button>
+      <div class="total-box">
+        <div class="total-line">
+          <span class="total-lbl">Total TTC</span>
+          <span class="total-val" id="v-total">0.00 CHF</span>
+        </div>
+        <div class="tva-line">
+          <span class="tva-lbl">Dont TVA 8.1% incluse</span>
+          <span class="tva-val" id="v-tva">0.00 CHF</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-t">Mode de règlement</div>
+        <div class="regl-grid">
+          <div class="regl-btn" onclick="vPickRegl(this,'Cash')"><span class="regl-icon">💵</span>Cash</div>
+          <div class="regl-btn" onclick="vPickReglCarte(this)"><span class="regl-icon">💳</span>Carte</div>
+          <div class="regl-btn" onclick="vPickRegl(this,'Twint')"><span class="regl-icon">📱</span>Twint</div>
+          <div class="regl-btn" onclick="vPickRegl(this,'Virement')"><span class="regl-icon">🏛</span>Virement</div>
+        </div>
+        <div class="cartes-grid" id="v-cartes">
+          <div class="carte-btn" onclick="vPickCarte(this,'Visa')"><span class="carte-icon">💙</span>Visa</div>
+          <div class="carte-btn" onclick="vPickCarte(this,'Mastercard')"><span class="carte-icon">🔴</span>Mastercard</div>
+          <div class="carte-btn" onclick="vPickCarte(this,'Amex')"><span class="carte-icon">💚</span>Amex</div>
+          <div class="carte-btn" onclick="vPickCarte(this,'EC-Maestro')"><span class="carte-icon">🔵</span>EC-Maestro</div>
+          <div class="carte-btn" onclick="vPickCarte(this,'Diners')"><span class="carte-icon">⚫</span>Diners</div>
+          <div class="carte-btn" onclick="vPickCarte(this,'PostCard')"><span class="carte-icon">🟡</span>PostCard</div>
+          <div class="carte-btn" onclick="vPickCarte(this,'Autre')"><span class="carte-icon">💳</span>Autre</div>
+        </div>
+      </div>
+      <button class="btn-v" onclick="vGoFacture()">Aperçu facture →</button>
+      <button class="btn-back" onclick="vGoSec(1)">← Retour cliente</button>
+    </div>
+
+    <!-- SECTION 3 : FACTURE -->
+    <div class="sec" id="v-sec3" style="margin-top:16px;">
+      <div class="fact-wrap">
+        <div class="fact-hdr">
+          <div class="fact-hdr-left">
+            <span class="fact-logo">carioca</span>
+            <div style="font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--ink);margin-bottom:1px;">MODE S.A.</div>
+            <div style="font-size:10px;font-style:italic;color:var(--ink);margin-bottom:8px;letter-spacing:.04em;">Prêt à porter et accessoires</div>
+            <div class="fact-addr">
+              <span style="font-weight:700;font-size:11px;font-family:Arial,sans-serif;">f</span> <span style="font-weight:700;font-size:10px;font-family:Arial,sans-serif;border:1.5px solid var(--ink);border-radius:4px;padding:0 2px;">ig</span> @cariocamode<br>
+              Rue Louis-Duchosal 6<br>
+              1207 Genève<br>
+              Tél. 022 / 736 93 43<br>
+              cariocamode@gmail.com<br>
+              CHE - 115.556.028 TVA
+            </div>
+          </div>
+          <div class="fact-hdr-right" id="v-f-date"></div>
+        </div>
+        <div class="fact-body">
+          <div class="fact-meta"><span></span><span id="v-f-num"></span></div>
+          <div class="fact-client-block">
+            <div class="fact-client-lbl">Facture établie pour</div>
+            <div class="fact-client-name" id="v-f-nom"></div>
+            <div class="fact-client-sub" id="v-f-contact"></div>
+          </div>
+          <table class="ft">
+            <thead><tr><th>Article</th><th>Détail</th><th style="text-align:right;">Prix</th></tr></thead>
+            <tbody id="v-f-items"></tbody>
+          </table>
+          <div class="fact-total">
+            <div class="fact-total-row">
+              <span class="fact-total-lbl">Total TTC</span>
+              <span class="fact-total-val" id="v-f-total"></span>
+            </div>
+            <div class="fact-tva"><span>Dont TVA 8.1% incluse</span><span id="v-f-tva"></span></div>
+            <div class="fact-regl-line">Règlement : <span id="v-f-regl"></span></div>
+          </div>
+        </div>
+        <div class="fact-foot">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:20px;text-align:left;">
+            <div style="font-size:9px;color:#aaa;letter-spacing:.1em;">CARIOCA · Genève depuis 1983 · Merci de votre confiance</div>
+            <div style="text-align:right;max-width:55%;font-size:8px;color:#555;line-height:1.7;">
+              <strong style="font-size:8.5px;color:#333;">NOS ARTICLES PEUVENT ÊTRE :</strong><br>
+              Échangés dans un délai de <strong>10 jours</strong> à compter de la date de facture,<br>
+              ou repris en échange d'un <strong>avoir valable 6 mois</strong> seulement.<br>
+              <strong>À condition d'être :</strong>
+              accompagnés de la facture · munis de leurs étiquettes · dans l'état d'achat.<br>
+              <strong>Les articles soldés ne seront ni repris ni échangés.</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:9px;flex-wrap:wrap;margin-bottom:9px;">
+        <button class="btn-v" style="flex:1;margin-bottom:0;" onclick="window.print()">🖨 Imprimer</button>
+        <button class="btn-v ok" style="flex:1;margin-bottom:0;" onclick="vGoEnvoi()">Envoyer & Enregistrer →</button>
+      </div>
+      <button class="btn-back" onclick="vGoSec(2)">← Retour articles</button>
+    </div>
+
+    <!-- SECTION 4 : ENVOI -->
+    <div class="sec" id="v-sec4" style="margin-top:16px;">
+      <div class="card" id="v-sending">
+        <div class="sending">
+          <div class="spinner"></div>
+          <div class="send-title">Traitement en cours…</div>
+          <div class="send-steps">
+            <div class="sstep cur" id="vss1">📧 Envoi de la facture par email</div>
+            <div class="sstep" id="vss2">🖨 Impression de la facture</div>
+            <div class="sstep" id="vss3">📊 Enregistrement Google Sheets</div>
+            <div class="sstep" id="vss4">✓ Finalisation</div>
+          </div>
+        </div>
+      </div>
+      <div class="recap-v" id="v-recap" style="display:none;">
+        <div class="recap-top">
+          <div class="recap-check">✓</div>
+          <div class="recap-title">Vente enregistrée</div>
+        </div>
+        <div class="recap-meta" id="v-recap-meta"></div>
+        <div class="recap-acts">
+          <button class="rbtn rb-g" onclick="window.print()">🖨 Réimprimer la facture</button>
+          <button class="rbtn rb-d" onclick="vReset()">↺ Nouvelle vente</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     APP ARRIVAGE
+════════════════════════════════════════════ -->
+<div class="app" id="app-arrivage">
+
+  <!-- PANNEAU MARQUES -->
+  <div class="overlay" id="a-overlay" onclick="if(event.target===this)aCloseMarques()">
+    <div class="panel">
+      <div class="panel-title">Gestion des marques</div>
+      <div class="panel-sub">Ajoutez ou supprimez des marques selon la saison.</div>
+      <div class="sf-row">
+        <button class="sf on" onclick="aSaisonFilter(this,'all')">Toutes</button>
+        <button class="sf" onclick="aSaisonFilter(this,'AH')">Automne — Hiver</button>
+        <button class="sf" onclick="aSaisonFilter(this,'PE')">Printemps — Été</button>
+      </div>
+      <div class="marque-list" id="a-marque-list"></div>
+      <div class="add-m-row">
+        <input type="text" id="a-new-marque" placeholder="Nom de la marque…" onkeydown="if(event.key==='Enter')aAddMarque()">
+        <select id="a-new-saison">
+          <option value="AH">A/H</option>
+          <option value="PE">P/E</option>
+          <option value="all">Toutes</option>
+        </select>
+        <button class="btn-add-m" onclick="aAddMarque()">+ Ajouter</button>
+      </div>
+      <button class="btn-close-panel" onclick="aCloseMarques()">Fermer et appliquer</button>
+    </div>
+  </div>
+
+  <div class="c-header">
+    <div><div class="c-logo">CARIOCA <small>Arrivage Stock</small></div></div>
+    <div class="c-btns">
+      <button class="c-btn" onclick="aOpenMarques()">⚙ Marques</button>
+      <button class="c-btn" onclick="showApp('home')">⌂ Accueil</button>
+    </div>
+  </div>
+  <div class="c-prog">
+    <div class="ps on" id="aps1">Facture</div>
+    <div class="ps" id="aps2">Vérification</div>
+    <div class="ps" id="aps3">Étiquettes</div>
+    <div class="ps" id="aps4">Validé</div>
+  </div>
+
+  <div class="wrap">
+
+    <!-- SECTION 1 : DÉPÔT -->
+    <div class="sec show" id="a-sec1">
+      <div class="dropz" id="a-dropz"
+        ondragover="event.preventDefault();this.classList.add('drag')"
+        ondragleave="this.classList.remove('drag')"
+        ondrop="aOnDrop(event)">
+        <span class="d-icon">📦</span>
+        <div class="d-title">Facture fournisseur</div>
+        <div class="d-desc">Photographiez la facture papier, un écran, ou sélectionnez le PDF<br>
+          <strong>L'IA extrait tout automatiquement — aucune saisie</strong></div>
+        <div class="d-btns">
+          <button class="d-btn p" onclick="document.getElementById('a-cinput').click()">📷 Prendre en photo</button>
+          <button class="d-btn s" onclick="document.getElementById('a-finput').click()">📎 PDF ou image</button>
+        </div>
+        <input type="file" id="a-finput" accept="image/*,.pdf" style="display:none" onchange="aOnFile(this)">
+        <input type="file" id="a-cinput" accept="image/*" capture="environment" style="display:none" onchange="aOnFile(this)">
+      </div>
+      <div class="prev-wrap" id="a-prev"><img id="a-prev-img" src="" alt="aperçu"></div>
+      <div class="analyse" id="a-analyse">
+        <div class="spinner"></div>
+        <div class="a-title">Lecture de la facture…</div>
+        <div class="a-sub">L'IA analyse les articles, tailles et prix</div>
+        <div class="a-steps">
+          <div class="astep cur" id="as1">📷 Réception de l'image</div>
+          <div class="astep" id="as2">🔍 Identification des références</div>
+          <div class="astep" id="as3">📐 Extraction tailles & quantités</div>
+          <div class="astep" id="as4">💶 Calcul et vérification des prix</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2 : VÉRIFICATION -->
+    <div class="sec" id="a-sec2" style="margin-top:14px;">
+      <div class="card">
+        <div class="card-t">Informations arrivage</div>
+        <div class="frow c2">
+          <div class="field"><label>Fournisseur / Marque</label><select id="a-fourn"></select></div>
+          <div class="field"><label>N° Facture</label><input type="text" id="a-factu" placeholder="Détecté automatiquement"></div>
+        </div>
+        <div class="frow c2">
+          <div class="field"><label>Date réception</label><input type="date" id="a-date"></div>
+          <div class="field"><label>Coefficient par défaut</label>
+            <select id="a-coeff-def" onchange="aPropCoeff()">
+              <option value="">—</option>
+              <option value="2.0">× 2.0</option><option value="2.2">× 2.2</option>
+              <option value="2.5">× 2.5</option><option value="2.8">× 2.8</option>
+              <option value="3.0">× 3.0</option><option value="3.2">× 3.2</option>
+              <option value="3.5">× 3.5</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>Vendeuse</label>
+          <div class="chips" id="a-chips">
+            <div class="chip" onclick="aPickV(this)">Claudia</div>
+            <div class="chip" onclick="aPickV(this)">Bernadette</div>
+            <div class="chip" onclick="aPickV(this)">Liliana</div>
+            <div class="chip" onclick="aPickV(this)">Delphine</div>
+            <div class="chip" onclick="aPickV(this)">Raymond</div>
+            <div class="chip" onclick="aPickV(this)">Cécile</div>
+          </div>
+        </div>
+      </div>
+      <div class="note-coeff" id="a-note-coeff">⚠️ Vérifiez le coefficient de chaque article.</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;">
+        <div style="font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);">Articles détectés</div>
+        <div id="a-count" style="background:var(--ink);color:var(--gold);border-radius:20px;padding:3px 11px;font-size:9px;">0</div>
+      </div>
+      <div id="a-arts"></div>
+      <button class="btn-add" onclick="aAddArt({},false)">+ Ajouter manuellement</button>
+      <button class="btn-v" onclick="aGoEtiquettes()">Générer les étiquettes →</button>
+      <button class="btn-back" onclick="aGoBack(1)">← Autre photo</button>
+    </div>
+
+    <!-- SECTION 3 : ÉTIQUETTES -->
+    <div class="sec" id="a-sec3" style="margin-top:14px;">
+      <div class="card">
+        <div class="card-t">Étiquettes prix — vérification avant impression</div>
+        <div style="font-size:10px;color:var(--muted);margin-bottom:12px;line-height:1.7;">Contrôlez chaque prix. Puis imprimez.</div>
+        <div class="etiq-grid" id="a-etiq-grid"></div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap;">
+          <button class="btn-v" style="flex:1;margin-bottom:0;" onclick="window.print()">🖨 Imprimer étiquettes</button>
+          <button class="btn-v ok" style="flex:1;margin-bottom:0;" onclick="aValider()">Valider l'arrivage →</button>
+        </div>
+      </div>
+      <button class="btn-back" onclick="aGoBack(2)">← Retour vérification</button>
+    </div>
+
+    <!-- SECTION 4 : RÉCAP -->
+    <div class="sec" id="a-sec4" style="margin-top:14px;">
+      <div class="recap-a">
+        <div class="recap-top">
+          <div class="recap-check">✓</div>
+          <div class="recap-title">Arrivage enregistré</div>
+        </div>
+        <div class="recap-meta" id="a-recap-meta" style="font-size:10px;color:#666;margin-bottom:12px;"></div>
+        <div class="badges" id="a-badges"></div>
+        <div class="rt-wrap">
+          <table class="rt">
+            <thead><tr>
+              <th>Réf.</th><th>Désignation</th><th>Taille</th><th>Qté</th>
+              <th>P.achat</th><th>×</th><th>P.vente</th>
+            </tr></thead>
+            <tbody id="a-tbody"></tbody>
+          </table>
+        </div>
+        <div class="racts">
+          <button class="rbtn rb-g" onclick="aExportCSV()">⬇ CSV pour Excel</button>
+          <button class="rbtn rb-g" onclick="aCopySheets()">📋 Copier pour Google Sheets</button>
+          <button class="rbtn rb-d" onclick="aReset()">↺ Nouvel arrivage</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// CONFIG
+// ════════════════════════════════════════════════════════
+const SHEET_ID = '1mHpefQgfd5ver6qI7Pqd7vF83ptJTY9ev540SiwTkTc';
+const GAS_URL  = ''; // À remplir après déploiement Apps Script
+const EMAILJS_SERVICE  = 'service_h2r9jtb';
+const EMAILJS_TEMPLATE = 'pi987zi';
+const EMAILJS_KEY      = '_vn2kLCnaoAKnxwIJ';
+
+const TAILLES = ['XS','S','M','L','XL','XXL','34','36','38','40','42','44','46','TU'];
+const COEFFS  = ['2.0','2.2','2.5','2.8','3.0','3.2','3.5'];
+const V_TYPES = ['Veste','Manteau','Pantalon','Robe','Jupe','Chemisier','Pull','Cardigan','Blazer','Combinaison','Accessoire','Autre'];
+
+const DEFAULT_MARQUES = [
+  {nom:'Max Mara',saison:'all'},{nom:'Golden Goose',saison:'all'},
+  {nom:'Loro Piana',saison:'all'},{nom:'Brunello Cucinelli',saison:'all'},
+  {nom:'Isabel Marant',saison:'AH'},{nom:'A.P.C.',saison:'all'},
+  {nom:'Herno',saison:'AH'},{nom:'Fabiana Filippi',saison:'PE'},
+  {nom:'Forte Forte',saison:'PE'},{nom:'Parosh',saison:'PE'},
+];
+
+// ════════════════════════════════════════════════════════
+// NAVIGATION APPS
+// ════════════════════════════════════════════════════════
+function showApp(name) {
+  document.querySelectorAll('.app').forEach(a => a.classList.remove('show'));
+  document.getElementById('app-' + name).classList.add('show');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ════════════════════════════════════════════════════════
+// UTILITAIRES COMMUNS
+// ════════════════════════════════════════════════════════
+function todayISO() { return new Date().toISOString().split('T')[0]; }
+function fmtDate(d) { if(!d)return''; const[y,m,j]=d.split('-'); return`${j}.${m}.${y}`; }
+function fmtCHF(n)  { return n.toLocaleString('fr-CH',{minimumFractionDigits:2,maximumFractionDigits:2})+' CHF'; }
+function escH(s)    { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function toast(msg, err=false) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast'+(err?' err':'');
+  setTimeout(()=>t.classList.add('show'),10);
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+function sleep(ms) { return new Promise(r=>setTimeout(r,ms)); }
+
+// ════════════════════════════════════════════════════════
+// ════ VENTE ════════════════════════════════════════════
+// ════════════════════════════════════════════════════════
+let vVendeuse='', vReglement='', vArtCount=0, vClient={}, vFactureNum='', vClientes=[];
+
+window.addEventListener('load', () => {
+  aInit();
+  vChargerClientes();
+  if (EMAILJS_KEY) {
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js';
+    s.onload=()=>emailjs.init(EMAILJS_KEY);
+    document.head.appendChild(s);
+  }
+});
+
+async function vChargerClientes() {
+  try {
+    const url=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=CLIENTS`;
+    const resp=await fetch(url);
+    const text=await resp.text();
+    const json=JSON.parse(text.substring(47,text.length-2));
+    vClientes=(json.table.rows||[]).map(r=>({
+      nom:r.c[0]?.v||'',prenom:r.c[1]?.v||'',email:r.c[2]?.v||'',tel:r.c[3]?.v||''
+    })).filter(c=>c.nom);
+  } catch(e) { vClientes=[]; }
+}
+
+function vRecherche(val) {
+  const sug=document.getElementById('v-suggs');
+  const info=document.getElementById('v-client-info');
+  if (val.length<2) { sug.classList.remove('show'); return; }
+  const q=val.toLowerCase();
+  const found=vClientes.filter(c=>c.nom.toLowerCase().startsWith(q)||c.prenom.toLowerCase().startsWith(q)).slice(0,8);
+  sug.innerHTML='';
+  found.forEach(c=>{
+    const d=document.createElement('div'); d.className='sugg-item';
+    d.innerHTML=`<div class="sugg-name">${escH(c.nom)} ${escH(c.prenom)}</div><div class="sugg-sub">${escH(c.email||'')} ${c.tel?'· '+c.tel:''}</div>`;
+    d.onclick=()=>vSelectClient(c); sug.appendChild(d);
+  });
+  const n=document.createElement('div'); n.className='sugg-new'; n.textContent='+ Nouvelle cliente';
+  n.onclick=()=>vNouvelleCliente(val); sug.appendChild(n);
+  sug.classList.add('show'); info.style.display='block';
+}
+
+function vSelectClient(c) {
+  document.getElementById('v-search').value=c.nom+' '+c.prenom;
+  document.getElementById('v-nom').value=c.nom;
+  document.getElementById('v-prenom').value=c.prenom;
+  document.getElementById('v-email').value=c.email;
+  document.getElementById('v-tel').value=c.tel;
+  document.getElementById('v-suggs').classList.remove('show');
+  document.getElementById('v-client-info').style.display='block';
+  vClient={...c};
+}
+
+function vNouvelleCliente(val) {
+  document.getElementById('v-search').value=val;
+  document.getElementById('v-nom').value=val;
+  ['v-prenom','v-email','v-tel'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('v-suggs').classList.remove('show');
+  document.getElementById('v-client-info').style.display='block';
+  vClient={};
+}
+
+document.addEventListener('click',e=>{ if(!e.target.closest('.search-wrap')) document.getElementById('v-suggs').classList.remove('show'); });
+
+function vPickV(el) {
+  document.querySelectorAll('#v-chips .chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on'); vVendeuse=el.textContent;
+}
+
+function vPickRegl(el,val) {
+  document.querySelectorAll('.regl-btn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on'); vpayment=val;
+  document.getElementById('v-cartes').classList.remove('show');
+  document.querySelectorAll('.carte-btn').forEach(b=>b.classList.remove('on'));
+}
+
+function vPickReglCarte(el) {
+  document.querySelectorAll('.regl-btn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on'); vReglement='Carte';
+  document.getElementById('v-cartes').classList.add('show');
+}
+
+function vPickCarte(el,type) {
+  document.querySelectorAll('.carte-btn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on'); vReglement=type;
+}
+
+function vGoArticles() {
+  vClient.nom=document.getElementById('v-nom').value.trim();
+  vClient.prenom=document.getElementById('v-prenom').value.trim();
+  vClient.email=document.getElementById('v-email').value.trim();
+  vClient.tel=document.getElementById('v-tel').value.trim();
+  if (!vVendeuse) { toast('Sélectionnez la vendeuse',true); return; }
+  if (document.querySelectorAll('#v-arts .art-row').length===0) vAddArt();
+  vSetStep(2); vGoSec(2);
+}
+
+function vAddArt() {
+  vArtCount++; const id=vArtCount;
+  const div=document.createElement('div'); div.className='art-row'; div.id=`va-${id}`;
+  div.innerHTML=`
+    <div class="art-head"><span class="art-n">Article ${id}</span><button class="btn-del-row" onclick="vDelArt(${id})">✕</button></div>
+    <div class="frow c2">
+      <div class="field"><label>Marque</label><input type="text" id="va-marque-${id}" placeholder="ex. Max Mara" oninput="vCalcTotal()"></div>
+      <div class="field"><label>Type</label>
+        <select id="va-type-${id}" onchange="vCalcTotal()">
+          <option value="">Sélectionner…</option>
+          ${V_TYPES.map(t=>`<option>${t}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="frow c3">
+      <div class="field"><label>Taille</label><input type="text" id="va-taille-${id}" placeholder="ex. 38"></div>
+      <div class="field"><label>Couleur</label><input type="text" id="va-couleur-${id}" placeholder="ex. Beige"></div>
+      <div class="field"><label>Prix CHF</label><input type="number" id="va-prix-${id}" placeholder="0.00" step="0.01" min="0" oninput="vCalcTotal()"></div>
+    </div>`;
+  document.getElementById('v-arts').appendChild(div);
+  vUpdateCount(); vCalcTotal();
+  setTimeout(()=>document.getElementById(`va-marque-${id}`)?.focus(),100);
+}
+
+function vDelArt(id) { document.getElementById(`va-${id}`)?.remove(); vUpdateCount(); vCalcTotal(); }
+function vUpdateCount() {
+  const n=document.querySelectorAll('#v-arts .art-row').length;
+  document.getElementById('v-art-count').textContent=n+' article'+(n>1?'s':'');
+}
+
+function vCalcTotal() {
+  let total=0;
+  document.querySelectorAll('#v-arts .art-row').forEach(row=>{
+    const id=row.id.replace('va-','');
+    total+=parseFloat(document.getElementById(`va-prix-${id}`)?.value)||0;
+  });
+  const tva=total/1.081*0.081;
+  document.getElementById('v-total').textContent=fmtCHF(total);
+  document.getElementById('v-tva').textContent=fmtCHF(tva);
+}
+
+function vCollectArts() {
+  const arts=[];
+  document.querySelectorAll('#v-arts .art-row').forEach(row=>{
+    const id=row.id.replace('va-','');
+    const marque=document.getElementById(`va-marque-${id}`)?.value.trim()||'';
+    const type=document.getElementById(`va-type-${id}`)?.value||'';
+    const taille=document.getElementById(`va-taille-${id}`)?.value.trim()||'';
+    const couleur=document.getElementById(`va-couleur-${id}`)?.value.trim()||'';
+    const prix=parseFloat(document.getElementById(`va-prix-${id}`)?.value)||0;
+    if (marque||prix>0) arts.push({marque,type,taille,couleur,prix});
+  });
+  return arts;
+}
+
+function vGoFacture() {
+  const arts=vCollectArts();
+  if (arts.length===0) { toast('Ajoutez au moins un article',true); return; }
+  if (!vReglement) { toast('Sélectionnez le mode de règlement',true); return; }
+  for (const a of arts) { if (!a.marque||!a.prix) { toast('Complétez tous les articles',true); return; } }
+  vBuildFacture(arts); vSetStep(3); vGoSec(3);
+}
+
+function vBuildFacture(arts) {
+  const now=new Date();
+  vFactureNum='CAR-'+now.getFullYear()+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+'-'+String(now.getHours()).padStart(2,'0')+String(now.getMinutes()).padStart(2,'0')+String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('v-f-date').textContent=now.toLocaleDateString('fr-CH',{day:'2-digit',month:'long',year:'numeric'});
+  document.getElementById('v-f-num').textContent='N° '+vFactureNum;
+  document.getElementById('v-f-nom').textContent=(vClient.nom+' '+vClient.prenom).trim();
+  document.getElementById('v-f-contact').textContent=[vClient.email,vClient.tel].filter(Boolean).join(' · ');
+  document.getElementById('v-f-regl').textContent=vReglement;
+  let total=0;
+  document.getElementById('v-f-items').innerHTML=arts.map(a=>{
+    total+=a.prix;
+    const det=[a.type,a.taille?'T.'+a.taille:'',a.couleur].filter(Boolean).join(' · ');
+    return`<tr><td><strong>${escH(a.marque)}</strong></td><td style="color:var(--muted)">${escH(det)}</td><td class="fp">${fmtCHF(a.prix)}</td></tr>`;
+  }).join('');
+  const tva=total/1.081*0.081;
+  document.getElementById('v-f-total').textContent=fmtCHF(total);
+  document.getElementById('v-f-tva').textContent=fmtCHF(tva);
+}
+
+function vGoEnvoi() { vSetStep(4); vGoSec(4); vEnvoyer(); }
+
+async function vEnvoyer() {
+  const arts=vCollectArts();
+  const total=arts.reduce((s,a)=>s+a.prix,0);
+  const tva=total/1.081*0.081;
+  const date=new Date().toLocaleDateString('fr-CH');
+  ['vss1','vss2','vss3','vss4'].forEach(id=>document.getElementById(id).className='sstep');
+  document.getElementById('vss1').className='sstep cur';
+
+  // EMAIL
+  try {
+    if (vClient.email&&EMAILJS_KEY&&typeof emailjs!=='undefined') {
+      await emailjs.send(EMAILJS_SERVICE,EMAILJS_TEMPLATE,{
+        email: vClient.email,
+        to_name: (vClient.nom+' '+vClient.prenom).trim(),
+        invoice_num: vFactureNum,
+        message: `Merci pour votre achat chez CARIOCA Genève le ${date}.\n\nTotal TTC : ${fmtCHF(total)}\nDont TVA 8.1% incluse : ${fmtCHF(tva)}\nVendeuse : ${vVendeuse}`,
+        articles: arts.map(a=>`${a.marque} ${a.type} T.${a.taille} ${a.couleur} — ${fmtCHF(a.prix)}`).join('\n'),
+        payment: vReglement
+      });
+    }
+  } catch(e) { console.error('Email:',e); }
+  vStep4('vss1','ok');
+
+  // IMPRESSION
+  vStep4('vss2','cur'); await sleep(500); window.print(); await sleep(800); vStep4('vss2','ok');
+
+  // GOOGLE SHEETS
+  vStep4('vss3','cur');
+  try {
+    if (GAS_URL) {
+      await fetch(GAS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({action:'addVente',date,nom:vClient.nom,prenom:vClient.prenom,
+          email:vClient.email,tel:vClient.tel,
+          articles:arts.map(a=>`${a.marque} ${a.type} T.${a.taille} ${a.couleur}`).join(' | '),
+          total:total.toFixed(2),tva:tva.toFixed(2),reglement:vReglement,vendeuse:vVendeuse,factureNum:vFactureNum})});
+    }
+  } catch(e) { console.error('Sheets:',e); }
+  vStep4('vss3','ok');
+
+  // FINAL
+  vStep4('vss4','cur'); await sleep(500); vStep4('vss4','ok'); await sleep(400);
+  document.getElementById('v-sending').style.display='none';
+  document.getElementById('v-recap').style.display='block';
+  document.getElementById('v-recap-meta').textContent=`${(vClient.nom+' '+vClient.prenom).trim()} · ${fmtCHF(total)} · ${vReglement} · ${vVendeuse} · N° ${vFactureNum}`;
+  toast('Vente enregistrée ✓');
+}
+
+function vStep4(id,state) {
+  document.getElementById(id).className='sstep '+state;
+  const ids=['vss1','vss2','vss3','vss4']; const i=ids.indexOf(id);
+  if (state==='ok'&&i<ids.length-1) document.getElementById(ids[i+1]).className='sstep cur';
+}
+
+function vGoSec(n) {
+  document.querySelectorAll('#app-vente .sec').forEach(s=>s.classList.remove('show'));
+  document.getElementById(`v-sec${n}`)?.classList.add('show');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function vSetStep(n) {
+  const labels=['Cliente','Articles','Facture','Envoi'];
+  for(let i=1;i<=4;i++){
+    const el=document.getElementById(`vps${i}`); if(!el)continue;
+    el.className='ps'; el.textContent=labels[i-1];
+    if(i<n)el.classList.add('done'); else if(i===n)el.classList.add('on');
+  }
+}
+
+function vReset() {
+  vVendeuse=''; vReglement=''; vArtCount=0; vClient={}; vFactureNum='';
+  ['v-search','v-nom','v-prenom','v-email','v-tel'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('v-client-info').style.display='none';
+  document.getElementById('v-arts').innerHTML='';
+  document.getElementById('v-total').textContent='0.00 CHF';
+  document.getElementById('v-tva').textContent='0.00 CHF';
+  document.querySelectorAll('#v-chips .chip').forEach(c=>c.classList.remove('on'));
+  document.querySelectorAll('.regl-btn').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.carte-btn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('v-cartes').classList.remove('show');
+  document.getElementById('v-sending').style.display='block';
+  document.getElementById('v-recap').style.display='none';
+  vSetStep(1); vGoSec(1);
+}
+
+// ════════════════════════════════════════════════════════
+// ════ ARRIVAGE ══════════════════════════════════════════
+// ════════════════════════════════════════════════════════
+let aMarques=[], aSaisonF='all', aVendeuse='', aArtCount=0, aAllRows=[];
+
+function aInit() {
+  const saved=localStorage.getItem('carioca_marques');
+  aMarques=saved?JSON.parse(saved):[...DEFAULT_MARQUES];
+  document.getElementById('a-date').value=todayISO();
+  aBuildFournSelect(); aRenderMarques();
+}
+
+function aSaveMarques() { localStorage.setItem('carioca_marques',JSON.stringify(aMarques)); aBuildFournSelect(); aRenderMarques(); }
+
+function aBuildFournSelect() {
+  const sel=document.getElementById('a-fourn');
+  const cur=sel.value;
+  sel.innerHTML='<option value="">Sélectionner…</option>';
+  aMarques.forEach(m=>{ const o=document.createElement('option'); o.value=o.textContent=m.nom; sel.appendChild(o); });
+  sel.innerHTML+='<option value="Autre">Autre / Non listé</option>';
+  if(cur)sel.value=cur;
+}
+
+function aRenderMarques() {
+  const list=document.getElementById('a-marque-list');
+  const filtered=aSaisonF==='all'?aMarques:aMarques.filter(m=>m.saison===aSaisonF||m.saison==='all');
+  if(!filtered.length){list.innerHTML='<div style="font-size:11px;color:var(--muted);padding:10px 0;">Aucune marque pour cette saison.</div>';return;}
+  list.innerHTML=filtered.map(m=>{
+    const ri=aMarques.indexOf(m);
+    const tc=m.saison==='AH'?'st-ah':m.saison==='PE'?'st-pe':'st-all';
+    const tl=m.saison==='AH'?'A/H':m.saison==='PE'?'P/É':'Toutes';
+    return`<div class="marque-row"><span>${escH(m.nom)}</span><span class="st ${tc}">${tl}</span><button class="btn-del-m" onclick="aDelMarque(${ri})">✕</button></div>`;
+  }).join('');
+}
+
+function aAddMarque() {
+  const inp=document.getElementById('a-new-marque'); const nom=inp.value.trim();
+  if(!nom){toast('Entrez un nom de marque',true);return;}
+  if(aMarques.find(m=>m.nom.toLowerCase()===nom.toLowerCase())){toast('Cette marque existe déjà',true);return;}
+  aMarques.push({nom,saison:document.getElementById('a-new-saison').value});
+  aMarques.sort((a,b)=>a.nom.localeCompare(b.nom));
+  aSaveMarques(); inp.value=''; toast(nom+' ajoutée ✓');
+}
+
+function aDelMarque(i) {
+  if(!confirm(`Supprimer "${aMarques[i].nom}" ?`))return;
+  aMarques.splice(i,1); aSaveMarques();
+}
+
+function aSaisonFilter(el,s) {
+  document.querySelectorAll('.sf').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on'); aSaisonF=s; aRenderMarques();
+}
+
+function aOpenMarques() { document.getElementById('a-overlay').classList.add('show'); }
+function aCloseMarques() { document.getElementById('a-overlay').classList.remove('show'); aBuildFournSelect(); }
+
+// DRAG & DROP
+const dropz=document.getElementById('a-dropz');
+dropz.addEventListener('dragover',e=>{e.preventDefault();dropz.classList.add('drag');});
+dropz.addEventListener('dragleave',()=>dropz.classList.remove('drag'));
+dropz.addEventListener('drop',e=>{e.preventDefault();dropz.classList.remove('drag');aHandleFile(e.dataTransfer.files[0]);});
+function aOnDrop(e){e.preventDefault();dropz.classList.remove('drag');aHandleFile(e.dataTransfer.files[0]);}
+function aOnFile(inp){if(inp.files[0])aHandleFile(inp.files[0]);}
+
+async function aHandleFile(file) {
+  if(!file)return;
+  if(file.type.startsWith('image/')){
+    document.getElementById('a-prev-img').src=URL.createObjectURL(file);
+    document.getElementById('a-prev').style.display='block';
+  }
+  dropz.classList.add('loading');
+  document.getElementById('a-analyse').style.display='block';
+  aAnimAnalyse();
+  try {
+    const b64=await aToB64(file);
+    const arts=await aAnalyseIA(b64,file.type);
+    aShowSaisie(arts);
+  } catch(e) { console.error(e); toast('Lecture auto impossible — saisie manuelle',true); aShowSaisie([]); }
+}
+
+function aToB64(file) {
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=()=>res(r.result.split(',')[1]);
+    r.onerror=()=>rej(new Error('Erreur lecture'));
+    r.readAsDataURL(file);
+  });
+}
+
+function aAnimAnalyse() {
+  ['as1','as2','as3','as4'].forEach(id=>document.getElementById(id).className='astep');
+  document.getElementById('as1').className='astep cur';
+  let i=0;
+  const iv=setInterval(()=>{
+    if(i<4)document.getElementById(`as${i+1}`).className='astep ok';
+    i++; if(i<4)document.getElementById(`as${i+1}`).className='astep cur';
+    if(i>=4)clearInterval(iv);
+  },950);
+}
+
+async function aAnalyseIA(b64,mime) {
+  const block=mime==='application/pdf'
+    ?{type:'document',source:{type:'base64',media_type:'application/pdf',data:b64}}
+    :{type:'image',source:{type:'base64',media_type:mime,data:b64}};
+  const prompt=`Tu es un assistant pour la boutique CARIOCA à Genève. Analyse cette facture fournisseur.
+Réponds UNIQUEMENT avec un JSON valide sans markdown :
+{"fournisseur":"","num_facture":"","articles":[{"ref":"","designation":"","couleur":"","prix_achat":0,"tailles":{"XS":0,"S":0,"M":0,"L":0,"XL":0,"XXL":0,"34":0,"36":0,"38":0,"40":0,"42":0,"44":0,"46":0,"TU":0}}]}
+Règles : prix_achat = prix unitaire HT décimal. tailles = quantité par taille. Ne jamais inventer de données.`;
+  const resp=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:3000,
+      messages:[{role:'user',content:[block,{type:'text',text:prompt}]}]})
+  });
+  if(!resp.ok)throw new Error('API '+resp.status);
+  const data=await resp.json();
+  const txt=data.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+  const parsed=JSON.parse(txt.replace(/```json|```/g,'').trim());
+  if(parsed.fournisseur){
+    const sel=document.getElementById('a-fourn');
+    const match=[...sel.options].find(o=>o.value&&parsed.fournisseur.toLowerCase().includes(o.value.toLowerCase().substring(0,5)));
+    if(match)sel.value=match.value;
+  }
+  if(parsed.num_facture)document.getElementById('a-factu').value=parsed.num_facture;
+  return parsed.articles||[];
+}
+
+function aShowSaisie(arts) {
+  aSetStep(2); aGoSec(2);
+  document.getElementById('a-arts').innerHTML=''; aArtCount=0;
+  if(!arts.length)aAddArt({},false); else arts.forEach(a=>aAddArt(a,true));
+  if(arts.length)document.getElementById('a-note-coeff').style.display='block';
+  aUpdateCount();
+}
+
+function aAddArt(data,ai) {
+  aArtCount++; const id=aArtCount;
+  const ref=data.ref||'',des=(data.designation||'')+(data.couleur?' — '+data.couleur:'');
+  const pa=data.prix_achat||'',t=data.tailles||{};
+  const co=document.getElementById('a-coeff-def').value||'2.8';
+  const div=document.createElement('div'); div.className='art-card'+(ai?' ai':''); div.id=`aa-${id}`;
+  div.innerHTML=`
+    <div class="art-card-head">
+      <span class="art-num">Article ${id}</span>
+      <div style="display:flex;gap:6px;align-items:center;">
+        ${ai?'<span class="ai-tag">✦ Lu par IA</span>':''}
+        <button class="btn-del-row" onclick="aDelArt(${id})">✕</button>
+      </div>
+    </div>
+    <div class="frow c2">
+      <div class="field"><label>Référence</label><input type="text" id="aa-ref-${id}" value="${escH(ref)}" placeholder="Réf."></div>
+      <div class="field"><label>Désignation</label><input type="text" id="aa-des-${id}" value="${escH(des)}" placeholder="Description"></div>
+    </div>
+    <div class="frow c3">
+      <div class="field"><label>Prix achat CHF</label><input type="number" id="aa-pa-${id}" value="${pa}" placeholder="0.00" step="0.01" min="0" oninput="aCalcPV(${id})"></div>
+      <div class="field"><label>Coefficient</label>
+        <select id="aa-co-${id}" onchange="aCalcPV(${id})">
+          ${COEFFS.map(c=>`<option value="${c}" ${c===co?'selected':''}>× ${c}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field"><label>Prix vente CHF</label><input type="text" id="aa-pv-${id}" readonly placeholder="—"></div>
+    </div>
+    <div class="divider"></div>
+    <div class="t-lbl">Quantités par taille</div>
+    <div class="t-grid">
+      ${TAILLES.map(s=>{const q=t[s]||0;return`<div class="tc"><div class="tn">${s}</div><input type="number" id="aa-t-${id}-${s}" value="${q}" min="0" class="${q>0?'hv':''}" oninput="this.className=parseInt(this.value)>0?'hv':''"></div>`;}).join('')}
+    </div>`;
+  document.getElementById('a-arts').appendChild(div);
+  if(pa)aCalcPV(id); aUpdateCount();
+}
+
+function aDelArt(id){document.getElementById(`aa-${id}`)?.remove();aUpdateCount();}
+function aUpdateCount(){const n=document.querySelectorAll('#a-arts .art-card').length;document.getElementById('a-count').textContent=n+' article'+(n>1?'s':'');}
+function aCalcPV(id){
+  const pa=parseFloat(document.getElementById(`aa-pa-${id}`).value)||0;
+  const co=parseFloat(document.getElementById(`aa-co-${id}`).value)||1;
+  document.getElementById(`aa-pv-${id}`).value=pa>0?(pa*co).toFixed(2)+' CHF':'';
+}
+function aPropCoeff(){
+  const v=document.getElementById('a-coeff-def').value; if(!v)return;
+  document.querySelectorAll('[id^="aa-co-"]').forEach(s=>{s.value=v;aCalcPV(s.id.replace('aa-co-',''));});
+}
+function aPickV(el){document.querySelectorAll('#a-chips .chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');aVendeuse=el.textContent;}
+
+function aCollectRows(){
+  const fourn=document.getElementById('a-fourn').value;
+  const factu=document.getElementById('a-factu').value.trim();
+  const date=document.getElementById('a-date').value;
+  const rows=[];
+  document.querySelectorAll('#a-arts .art-card').forEach(card=>{
+    const id=card.id.replace('aa-','');
+    const ref=document.getElementById(`aa-ref-${id}`)?.value.trim()||'';
+    const des=document.getElementById(`aa-des-${id}`)?.value.trim()||'';
+    const pa=parseFloat(document.getElementById(`aa-pa-${id}`)?.value)||0;
+    const co=parseFloat(document.getElementById(`aa-co-${id}`)?.value)||1;
+    const pv=(pa*co).toFixed(2);
+    if(!ref&&!des)return;
+    TAILLES.forEach(s=>{
+      const q=parseInt(document.getElementById(`aa-t-${id}-${s}`)?.value)||0;
+      if(q>0)rows.push({date,fourn,factu,ref,des,taille:s,qty:q,pa:pa.toFixed(2),co,pv,vendeuse:aVendeuse,statut:'En vente'});
+    });
+  });
+  return rows;
+}
+
+function aValidate(){
+  if(!document.getElementById('a-fourn').value){toast('Sélectionnez le fournisseur',true);return false;}
+  if(!aVendeuse){toast('Sélectionnez la vendeuse',true);return false;}
+  if(aCollectRows().length===0){toast('Aucun article avec quantité > 0',true);return false;}
+  return true;
+}
+
+function aGoEtiquettes(){
+  if(!aValidate())return;
+  aAllRows=aCollectRows();
+  const fourn=document.getElementById('a-fourn').value;
+  const grid=document.getElementById('a-etiq-grid'); grid.innerHTML='';
+  const seen={};
+  aAllRows.forEach(r=>{const k=`${r.ref}|${r.taille}|${r.pv}`;if(!seen[k])seen[k]={...r,qty:0};seen[k].qty+=r.qty;});
+  Object.values(seen).forEach(e=>{
+    for(let i=0;i<e.qty;i++){
+      const d=document.createElement('div'); d.className='etiq';
+      d.innerHTML=`<div class="e-ref">${escH(e.ref)}</div><div class="e-des">${escH(e.des)}</div><div class="e-tail">Taille ${e.taille}</div><div class="e-prix">${e.pv} CHF</div><div class="e-marq">${escH(fourn)}</div>`;
+      grid.appendChild(d);
+    }
+  });
+  aSetStep(3); aGoSec(3);
+}
+
+function aValider(){
+  const fourn=document.getElementById('a-fourn').value;
+  const factu=document.getElementById('a-factu').value.trim();
+  const date=document.getElementById('a-date').value;
+  const totalP=aAllRows.reduce((s,r)=>s+r.qty,0);
+  const totalR=[...new Set(aAllRows.map(r=>r.ref+'|'+r.des))].length;
+  document.getElementById('a-recap-meta').textContent=`${fourn} · Facture ${factu||'N/A'} · ${fmtDate(date)} · ${aVendeuse}`;
+  document.getElementById('a-badges').innerHTML=`<div class="badge"><b>${totalR}</b> références</div><div class="badge"><b>${totalP}</b> pièces</div>`;
+  document.getElementById('a-tbody').innerHTML=aAllRows.map(r=>`<tr><td>${escH(r.ref)}</td><td>${escH(r.des)}</td><td>${r.taille}</td><td>${r.qty}</td><td>${r.pa} CHF</td><td>×${r.co}</td><td class="pv">${r.pv} CHF</td></tr>`).join('');
+  if(GAS_URL){
+    fetch(GAS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'addArrivage',rows:aAllRows})}).catch(()=>{});
+  }
+  aSetStep(4); aGoSec(4); toast('Arrivage enregistré ✓');
+}
+
+function aExportCSV(){
+  const hdrs=['Date','Fournisseur','N° Facture','Référence','Désignation','Taille','Quantité','Prix achat CHF','Coefficient','Prix vente CHF','Vendeuse','Statut'];
+  const csv=[hdrs,...aAllRows.map(r=>[r.date,r.fourn,r.factu,r.ref,r.des,r.taille,r.qty,r.pa,r.co,r.pv,r.vendeuse,r.statut])].map(row=>row.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';')).join('\r\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));
+  a.download=`CARIOCA_Stock_${document.getElementById('a-fourn').value.replace(/[\s/]/g,'_')}_${document.getElementById('a-date').value}.csv`;
+  a.click(); toast('CSV téléchargé ✓');
+}
+
+function aCopySheets(){
+  const hdrs='Date\tFournisseur\tN° Facture\tRéférence\tDésignation\tTaille\tQuantité\tPrix achat CHF\tCoefficient\tPrix vente CHF\tVendeuse\tStatut';
+  const rows=aAllRows.map(r=>[r.date,r.fourn,r.factu,r.ref,r.des,r.taille,r.qty,r.pa,r.co,r.pv,r.vendeuse,r.statut].join('\t'));
+  navigator.clipboard.writeText([hdrs,...rows].join('\n')).then(()=>toast('Copié — collez dans Google Sheets ✓')).catch(()=>toast('Copie impossible',true));
+}
+
+function aGoSec(n){
+  document.querySelectorAll('#app-arrivage .sec').forEach(s=>s.classList.remove('show'));
+  document.getElementById(`a-sec${n}`)?.classList.add('show');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function aSetStep(n){
+  const labels=['Facture','Vérification','Étiquettes','Validé'];
+  for(let i=1;i<=4;i++){
+    const el=document.getElementById(`aps${i}`); if(!el)continue;
+    el.className='ps'; el.textContent=labels[i-1];
+    if(i<n)el.classList.add('done'); else if(i===n)el.classList.add('on');
+  }
+}
+
+function aGoBack(to){
+  if(to===1){
+    aSetStep(1); aGoSec(1);
+    document.getElementById('a-analyse').style.display='none';
+    document.getElementById('a-prev').style.display='none';
+    dropz.classList.remove('loading');
+    document.getElementById('a-finput').value='';
+    document.getElementById('a-cinput').value='';
+  } else { aSetStep(2); aGoSec(2); }
+}
+
+function aReset(){
+  aArtCount=0; aVendeuse=''; aAllRows=[];
+  document.getElementById('a-arts').innerHTML='';
+  document.getElementById('a-fourn').value='';
+  document.getElementById('a-factu').value='';
+  document.getElementById('a-date').value=todayISO();
+  document.getElementById('a-coeff-def').value='';
+  document.getElementById('a-note-coeff').style.display='none';
+  document.querySelectorAll('#a-chips .chip').forEach(c=>c.classList.remove('on'));
+  document.getElementById('a-analyse').style.display='none';
+  document.getElementById('a-prev').style.display='none';
+  dropz.classList.remove('loading');
+  document.getElementById('a-finput').value='';
+  document.getElementById('a-cinput').value='';
+  aSetStep(1); aGoSec(1);
+}
+</script>
+</body>
+</html>
